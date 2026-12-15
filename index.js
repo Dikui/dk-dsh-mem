@@ -4,36 +4,18 @@
  *
  * By default provides Cordis service `memoryEngine` with zero hooks into
  * ordinary DSH chats; standalone DSH mode runs only when `standaloneDsh: true`.
+ * Non-DSH hosts (such as dk-dsh-bots) should load the standalone `bots.js`
+ * entry instead; it shares `createMemoryEngine` without any DSH hooks.
  */
-import { MEMORY_ENGINE_MAJOR, MEMORY_ENGINE_PROTOCOL } from './src/contract.js'
+import { createMemoryEngine } from './src/engine-factory.js'
 import { attachDshIntegration } from './src/dsh-integration.js'
 import { registerHttpApi } from './src/http-api.js'
-import { createHost, createMemoryService } from './src/service.js'
+import { createMemoryService } from './src/service.js'
 
 export const name = 'dk-dsh-mem'
 export const inject = []
 
-const ENGINE_VERSION = '0.0.1'
-
-export function createMemoryEngine(defaults = {}) {
-  return Object.freeze({
-    protocol: MEMORY_ENGINE_PROTOCOL,
-    major: MEMORY_ENGINE_MAJOR,
-    engineId: 'dk-dsh-mem',
-    version: ENGINE_VERSION,
-    capabilities: Object.freeze({
-      multiScope: true,
-      customStorageDir: true,
-      externalHistory: true,
-      pinnedHardLock: true,
-      autoDream: true,
-      backupRollback: true,
-    }),
-    createHost(adapter) {
-      return createHost({ ...defaults, ...adapter })
-    },
-  })
-}
+export { createMemoryEngine }
 
 export function apply(ctx, config = {}) {
   if (typeof ctx?.provide === 'function') {

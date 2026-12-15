@@ -15,7 +15,7 @@ ctx.provide('memoryEngine', {
   protocol: 'dsh-memory-engine/v1',
   major: 1,
   engineId: 'dk-dsh-mem',
-  version: '0.0.1',
+  version: '0.0.2',
   capabilities: {
     multiScope: true,
     customStorageDir: true,
@@ -132,3 +132,45 @@ Memory topic files with YAML frontmatter `pinned: true`:
 1. Sort to the top of `MEMORY.md` with `[pinned]`.
 2. Are hard-locked at the storage layer (`protectPinned: true` rejects modifications/deletions with `code: 'PINNED_MEMORY'`) and ignored by `extractMemories` and `runAutoDream`, even if an LLM explicitly requests deleting or overwriting them.
 3. Can only be modified or unpinned via explicit user/panel action or explicit tool calls (`protectPinned: false`).
+
+---
+
+## 6. Standalone / Bots Manifest (`bots-memory.json`)
+
+Non-DSH hosts (for example `dk-dsh-bots`, installed from GitHub or from a local folder) do not load the Cordis plugin `index.js`. They load the standalone ESM entry `bots.js`, which shares the engine factory (`src/engine-factory.js`) with `index.js` and exports only:
+
+```js
+import { createMemoryEngine } from '<package>/bots.js'
+const engine = createMemoryEngine() // protocol/id/version below, plus createHost(adapter)
+```
+
+`bots.js` has no Cordis `apply`, `name`, or `inject` exports, no DSH hooks, slash commands, tools, or HTTP routes. Its runtime dependency graph contains only pure engine modules plus Node builtins (`node:crypto`, `node:fs`, `node:path`, `node:sqlite`); `index.js`, `src/dsh-integration.js`, and `src/http-api.js` are DSH-only and excluded.
+
+The repository root contains `bots-memory.json` describing the self-contained install set:
+
+```json
+{
+  "protocol": "dsh-memory-engine/v1",
+  "id": "dk-dsh-mem",
+  "version": "0.0.2",
+  "entry": "bots.js",
+  "files": {
+    "bots.js": "<lowercase sha256 of bots.js>",
+    "src/...js": "<lowercase sha256 of each transitive runtime dependency>"
+  }
+}
+```
+
+- The manifest has exactly these five top-level keys: `protocol`, `id`, `version`, `entry`, `files`.
+- `files` includes the entry and every transitively imported runtime JS module, sorted by repo-relative POSIX path, with lowercase SHA-256 hex digests of the raw file bytes.
+- `protocol`/`id`/`version` equal `engine.protocol`/`engine.engineId`/`engine.version` and `package.json` name/version.
+- Both `bots.js` and `bots-memory.json` are shipped in the package `files`.
+
+Regenerate and verify deterministically:
+
+```bash
+npm run manifest:bots          # writes / checks bots-memory.json from the bots.js import graph
+npm run manifest:bots:check    # exit code 1 when the manifest or any hash is stale
+```
+
+`test/bots-memory.test.mjs` is the contract test: manifest shape/hashes/graph completeness, ESM-only builtins/relative imports, absence of DSH hooks (only `createMemoryEngine` is exported), an isolated copy containing only the manifest-listed files, and a real `createHost` write/list/read round-trip.

@@ -1,0 +1,16 @@
+{
+  "protocol": "dsh-memory-engine/v1",
+  "id": "dk-dsh-mem",
+  "version": "0.0.2",
+  "entry": "bots.js",
+  "files": {
+    "bots.js": "8b4e429d8aeac24fb7e3f1ab190d21bb64802a135edcd381f5e4cd38601b4e5c",
+    "src/contract.js": "5afa264d43a3992afb23010ffaa617f5a4b4fdb6eddc4d33d3b5764f986ad2fd",
+    "src/engine-factory.js": "1b33532094c555d3bd1555fc733a115530cc08b4a2adf9b9c9ed7d732a19dc1d",
+    "src/history-store.js": "8191ca36a92588aad8804a2c2e1d054329a4fc3b8096d3dc2adc25bb147551c3",
+    "src/memory-engine.js": "b36d715be2f2e63d8f01976a4f00f09a27b6e95490a4dbcfca7c8bbecdc092e3",
+    "src/memory-store.js": "baa0891dda49e73e4a63ced6e5db003981a4f75e0a62b0fbedcc22540b994592",
+    "src/scope.js": "665f82f4a1ec60f93c47f467ae6e09d49278bc10bf4d5ff6d24c2d17de94fbb0",
+    "src/service.js": "b958c3d0645f6e4ad82eda57736f94a2f8fc9b2d3025dcecd9abacf0b1c8b879"
+  }
+}

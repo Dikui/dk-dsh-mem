@@ -34,6 +34,32 @@ dsh plugin --profile tui add /path/to/dk-dsh-mem
 dsh plugin --profile headless add /path/to/dk-dsh-mem
 ```
 
+## Bots / standalone installation
+
+In the Bots memory engine settings, enter `https://github.com/Dikui/dk-dsh-mem` or the absolute path to this checkout. Review the source and manifest, confirm installation, then enable the engine. Bots loads a private copy of the standalone entry instead of registering a Cordis plugin:
+
+- `bots.js` — standalone ESM entry exporting only `createMemoryEngine()` (protocol `dsh-memory-engine/v1`, id `dk-dsh-mem`, version `0.0.2`). It registers no Cordis `apply`, hooks, slash commands, tools, or HTTP routes; DSH profiles keep loading `index.js`.
+- `bots-memory.json` — install manifest at the repository root:
+  ```json
+  {
+    "protocol": "dsh-memory-engine/v1",
+    "id": "dk-dsh-mem",
+    "version": "0.0.2",
+    "entry": "bots.js",
+    "files": { "bots.js": "<lowercase sha256>", "src/...js": "<lowercase sha256>" }
+  }
+  ```
+  `files` lists every runtime JS dependency reachable from `bots.js` (entry included), each mapped to the lowercase SHA-256 of the file bytes. Runtime files use only `node:` builtins and relative ESM imports; DSH-only modules (`index.js`, `src/dsh-integration.js`, `src/http-api.js`) are not part of the Bots dependency graph.
+
+After changing any runtime file, regenerate the manifest before committing or publishing:
+
+```bash
+npm run manifest:bots          # rewrite bots-memory.json deterministically (sorted keys, trailing newline)
+npm run manifest:bots:check    # exit non-zero if the manifest or any hash is stale
+```
+
+Both `bots.js` and `bots-memory.json` are included in the package `files`.
+
 ## Verification
 
 ```bash
