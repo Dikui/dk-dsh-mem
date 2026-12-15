@@ -1,0 +1,38 @@
+{
+  "name": "dk-dsh-mem",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Standalone headless Claude Code-style Auto-Memory, Auto-Dream consolidation, and lossless SQLite FTS5 infinite-session recall plugin for DeepSeek Harness.",
+  "type": "module",
+  "main": "./index.js",
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./contract": "./src/contract.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src/**/*",
+    "docs/**/*",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check src/contract.js && node --check src/scope.js && node --check src/memory-store.js && node --check src/history-store.js && node --check src/memory-engine.js && node --check src/service.js && node --check src/dsh-integration.js && node --check src/http-api.js && node --check test/memory-store.test.mjs && node --check test/history-store.test.mjs && node --check test/memory-engine.test.mjs && node --check test/memory-engine-v1.test.mjs && node --check test/dsh-native.test.mjs && node --check test/eval-long-horizon.test.mjs && node --check scripts/eval-memory.mjs && node --check scripts/eval/dataset-long-horizon.mjs && node --check scripts/eval/llm-client.mjs && node --check scripts/eval/scoring.mjs && node --check scripts/eval/dsh-eval-plugin.mjs && node --check scripts/eval-long-horizon.mjs && node --check scripts/probe-dsh.mjs",
+    "test": "node --test test/*.test.mjs",
+    "eval:memory": "node scripts/eval-memory.mjs --mock",
+    "eval:long-horizon": "node scripts/eval-long-horizon.mjs --mock",
+    "eval:long-horizon:dsh": "node scripts/eval-long-horizon.mjs --dsh --provider deepseek-official --model deepseek-flash",
+    "probe": "node scripts/probe-dsh.mjs"
+  }
+}

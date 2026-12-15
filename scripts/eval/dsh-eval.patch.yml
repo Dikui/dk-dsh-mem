@@ -1,0 +1,13 @@
+- id: authorization
+  disabled: false
+- id: deepseek-account
+  disabled: false
+- id: credentials
+  disabled: false
+- id: headless-startup
+  disabled: true
+- id: headless-runner
+  disabled: true
+- insert:
+    - id: dk-dsh-mem-eval-runner
+      name: ./dsh-eval-plugin.mjs
